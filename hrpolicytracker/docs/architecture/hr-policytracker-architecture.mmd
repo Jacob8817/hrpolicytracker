@@ -1,0 +1,164 @@
+%%{init: {"theme":"base","flowchart":{"curve":"linear","nodeSpacing":42,"rankSpacing":74},"themeVariables":{"background":"#f8fafc","primaryTextColor":"#0f172a","lineColor":"#64748b","clusterBkg":"#ffffff","clusterBorder":"#cbd5e1","fontFamily":"Inter, Segoe UI, Arial"}}}%%
+flowchart TB
+  classDef role fill:#e8f1ff,stroke:#5b8def,color:#102a43,stroke-width:1.5px;
+  classDef client fill:#edf5ff,stroke:#8fb3d9,color:#102a43,stroke-width:1.5px;
+  classDef security fill:#f3f0ff,stroke:#baa7f5,color:#2a1d5a,stroke-width:1.5px;
+  classDef server fill:#f5f7fb,stroke:#b7c2d0,color:#11263c,stroke-width:1.5px;
+  classDef service fill:#edfdf7,stroke:#8ccfb5,color:#103b2d,stroke-width:1.5px;
+  classDef data fill:#ecfdf5,stroke:#74c69d,color:#0f392b,stroke-width:1.5px;
+  classDef external fill:#fff7ed,stroke:#f0b46b,color:#633112,stroke-width:1.5px;
+  linkStyle default stroke:#64748b,stroke-width:1.4px;
+
+  subgraph Actors[Users]
+    direction LR
+    EMP["Employee"]
+    MAN["Manager"]
+    HR["HR"]
+    LEG["Legal"]
+    ADM["Admin"]
+    Browser["Browser / Client Device"]
+  end
+
+  subgraph Frontend[Frontend: Next.js 16 App Router + React JSX]
+    direction LR
+    Proxy["proxy.js<br/>Protects /, /login, /policies, /me, /admin<br/>Redirects anonymous users to /login"]
+    PublicEntry["Public entry pages<br/>app/page.js role redirect<br/>app/login/page.js sign-in form"]
+    ProtectedShell["Protected shell<br/>app/(app)/layout.js<br/>requireCurrentUser to AppShell"]
+    Experience["Feature pages and shared UI<br/>Employee portal and Admin portal<br/>MUI, ThemeRegistry, CssBaseline<br/>Zustand, React Hook Form<br/>DocumentUploader and DocumentDownloadButton"]
+  end
+
+  subgraph Security[Authentication + Authorization]
+    direction LR
+    NextAuth["NextAuth credentials provider<br/>api/auth/*<br/>bcryptjs password compare<br/>JWT session strategy"]
+    Session["Session helpers<br/>getServerAuthSession<br/>getCurrentUser and requireCurrentUser<br/>requirePageRole and requireApiRole"]
+    RBAC["RBAC and access rules<br/>ADMIN full access<br/>HR policy, reviews, audit<br/>LEGAL version management, audit<br/>MANAGER department analytics<br/>EMPLOYEE own acknowledgements<br/>restricted departments and published-only checks"]
+  end
+
+  subgraph API[REST API Layer: app/api/*]
+    direction LR
+    ApiCore["Route handlers and API core<br/>withApiHandler and ApiError<br/>jsonData/jsonError envelope<br/>parseJson and Zod validation"]
+    PolicyApi["Policy and version APIs<br/>GET, POST /api/policies<br/>GET, PATCH /api/policies/:id<br/>POST /api/policies/:id/archive<br/>GET, POST /api/policies/:id/versions<br/>GET, PATCH /api/versions/:versionId<br/>POST /api/versions/:versionId/publish"]
+    StorageApi["Storage APIs<br/>POST /api/storage/presign-upload<br/>POST /api/storage/presign-download"]
+    UserApi["User and acknowledgement APIs<br/>GET /api/me<br/>GET, POST /api/acknowledgements"]
+    ComplianceApi["Compliance APIs<br/>GET /api/reviews/due<br/>POST /api/reviews/:versionId/send-reminder<br/>GET /api/audit"]
+  end
+
+  subgraph Services[Domain / Service Layer]
+    direction LR
+    Validation["lib/validators.js<br/>policy, version, upload, review<br/>acknowledgement and audit query schemas"]
+    PolicySvc["Policy service<br/>search and filter policies<br/>owner lookup<br/>policy and version access checks"]
+    VersionSvc["Version service<br/>draft create and update<br/>publish transaction<br/>immutable after publish"]
+    StorageSvc["Storage service<br/>sanitize filename<br/>build B2 object key<br/>presigned PUT and GET<br/>HeadObject existence check"]
+    AckSvc["Acknowledgement service<br/>record acknowledgements<br/>analytics by policy, version, department"]
+    ReviewSvc["Review service<br/>due soon and overdue windows"]
+    AuditSvc["Audit service<br/>critical action logging<br/>POLICY_*, VERSION_*, ACKNOWLEDGEMENT_*, REMINDER_*"]
+  end
+
+  subgraph Persistence[Persistence + External Services]
+    direction LR
+    Prisma["Prisma client singleton<br/>lib/db.js"]
+    Postgres["PostgreSQL<br/>User, Policy, PolicyVersion<br/>Acknowledgement, AuditLog"]
+    B2["Backblaze B2 private bucket<br/>S3-compatible endpoint<br/>short-lived signed URLs"]
+  end
+
+  subgraph Ops[Operations / Configuration]
+    direction LR
+    Env["Environment config<br/>.env.local and lib/env.js<br/>DATABASE_URL, NEXTAUTH_*, B2_*"]
+    Build["Build config<br/>next.config.mjs<br/>reactCompiler, allowedDevOrigins<br/>optimizePackageImports"]
+    DBOps["Database operations<br/>Prisma migrations and prisma/seed.js<br/>users, departments, avatars, sample data"]
+  end
+
+  style Actors fill:#ffffff,stroke:#cbd5e1,stroke-width:1.6px,color:#0f172a
+  style Frontend fill:#f8fbff,stroke:#bfd5f2,stroke-width:1.6px,color:#0f172a
+  style Security fill:#f8f5ff,stroke:#d3c4ff,stroke-width:1.6px,color:#0f172a
+  style API fill:#f8fafc,stroke:#cbd5e1,stroke-width:1.6px,color:#0f172a
+  style Services fill:#f5fff9,stroke:#b7e4d1,stroke-width:1.6px,color:#0f172a
+  style Persistence fill:#f0fdf6,stroke:#95d5b2,stroke-width:1.6px,color:#0f172a
+  style Ops fill:#fffaf3,stroke:#f3c98b,stroke-width:1.6px,color:#0f172a
+
+  EMP --> Browser
+  MAN --> Browser
+  HR --> Browser
+  LEG --> Browser
+  ADM --> Browser
+
+  Browser --> Proxy
+  Proxy --> PublicEntry
+  Proxy --> ProtectedShell
+
+  PublicEntry --> NextAuth
+  PublicEntry --> Session
+  ProtectedShell --> Session
+  ProtectedShell --> Experience
+
+  NextAuth --> Session
+  Session --> RBAC
+
+  Experience --> ApiCore
+  ApiCore --> Validation
+  ApiCore --> Session
+  ApiCore --> PolicyApi
+  ApiCore --> StorageApi
+  ApiCore --> UserApi
+  ApiCore --> ComplianceApi
+
+  PolicyApi --> PolicySvc
+  PolicyApi --> VersionSvc
+  PolicyApi --> AuditSvc
+  StorageApi --> StorageSvc
+  StorageApi --> AuditSvc
+  UserApi --> AckSvc
+  UserApi --> AuditSvc
+  ComplianceApi --> ReviewSvc
+  ComplianceApi --> AuditSvc
+
+  PolicySvc --> RBAC
+  PolicySvc --> Prisma
+  VersionSvc --> Prisma
+  AckSvc --> Prisma
+  ReviewSvc --> Prisma
+  AuditSvc --> Prisma
+  StorageSvc --> B2
+
+  Prisma --> Postgres
+  Experience -.-> B2
+
+  Env --> NextAuth
+  Env --> Prisma
+  Env --> StorageSvc
+  Build --> Proxy
+  Build --> Experience
+  DBOps --> Prisma
+  DBOps --> Postgres
+
+  EMP:::role
+  MAN:::role
+  HR:::role
+  LEG:::role
+  ADM:::role
+  Browser:::client
+  Proxy:::client
+  PublicEntry:::client
+  ProtectedShell:::client
+  Experience:::client
+  NextAuth:::security
+  Session:::security
+  RBAC:::security
+  ApiCore:::server
+  PolicyApi:::server
+  StorageApi:::server
+  UserApi:::server
+  ComplianceApi:::server
+  PolicySvc:::service
+  VersionSvc:::service
+  AckSvc:::service
+  ReviewSvc:::service
+  AuditSvc:::service
+  StorageSvc:::service
+  Validation:::service
+  Prisma:::data
+  Postgres:::data
+  B2:::external
+  Env:::external
+  Build:::external
+  DBOps:::external

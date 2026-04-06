@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  HR
+  LEGAL
+  MANAGER
+  EMPLOYEE
+}
+
+enum PolicyStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum PolicyVisibility {
+  ALL_EMPLOYEES
+  RESTRICTED
+}
+
+model User {
+  id               String            @id @default(cuid())
+  name             String?
+  email            String            @unique
+  image            String?
+  passwordHash     String
+  role             Role              @default(EMPLOYEE)
+  department       String?
+  policiesOwned    Policy[]          @relation("PolicyOwner")
+  acknowledgements Acknowledgement[]
+  auditLogs        AuditLog[]        @relation("AuditActor")
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([role])
+  @@index([department])
+}
+
+model Policy {
+  id                      String           @id @default(cuid())
+  title                   String
+  category                String
+  description             String?
+  ownerUserId             String?
+  owner                   User?            @relation("PolicyOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  status                  PolicyStatus     @default(ACTIVE)
+  tags                    String[]         @default([])
+  visibility              PolicyVisibility @default(ALL_EMPLOYEES)
+  restrictedToDepartments String[]         @default([])
+  versions                PolicyVersion[]
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  @@index([ownerUserId])
+  @@index([status])
+  @@index([visibility])
+  @@index([category])
+}
+
+model PolicyVersion {
+  id               String            @id @default(cuid())
+  policyId         String
+  policy           Policy            @relation(fields: [policyId], references: [id], onDelete: Cascade)
+  versionNumber    String
+  effectiveDate    DateTime
+  lastReviewDate   DateTime?
+  nextReviewDate   DateTime
+  changeSummary    String?
+  documentKey      String?
+  documentName     String?
+  documentMime     String?
+  documentSize     Int?
+  checksum         String?
+  isPublished      Boolean           @default(false)
+  publishedAt      DateTime?
+  acknowledgements Acknowledgement[]
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([policyId, versionNumber])
+  @@index([policyId])
+  @@index([policyId, isPublished])
+  @@index([nextReviewDate])
+  @@index([publishedAt])
+}
+
+model Acknowledgement {
+  id              String        @id @default(cuid())
+  userId          String
+  policyVersionId String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  policyVersion   PolicyVersion @relation(fields: [policyVersionId], references: [id], onDelete: Cascade)
+  acknowledgedAt  DateTime      @default(now())
+  ipAddress       String?
+  userAgent       String?
+
+  @@unique([userId, policyVersionId])
+  @@index([userId])
+  @@index([policyVersionId])
+  @@index([acknowledgedAt])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actorUser   User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actionType  String
+  entityType  String
+  entityId    String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([actorUserId])
+  @@index([entityType, entityId])
+  @@index([actionType])
+  @@index([createdAt])
+}

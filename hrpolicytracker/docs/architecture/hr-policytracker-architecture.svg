@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="594mm" height="420mm" viewBox="0 0 2400 1600" role="img" aria-labelledby="title desc">
+  <title id="title">HR PolicyTracker Architecture Diagram</title>
+  <desc id="desc">A2 landscape architecture diagram for the HR PolicyTracker Next.js application, including frontend, authentication, APIs, business logic, PostgreSQL via Prisma, and Backblaze B2 storage.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7faff" />
+      <stop offset="100%" stop-color="#edf2f8" />
+    </linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1b2a" />
+      <stop offset="100%" stop-color="#17324d" />
+    </linearGradient>
+    <linearGradient id="panelBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f5f9ff" />
+      <stop offset="100%" stop-color="#eaf2ff" />
+    </linearGradient>
+    <linearGradient id="panelGray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="100%" stop-color="#eef2f7" />
+    </linearGradient>
+    <linearGradient id="panelMint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#effcf6" />
+      <stop offset="100%" stop-color="#def5ea" />
+    </linearGradient>
+    <linearGradient id="panelAmber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff9ef" />
+      <stop offset="100%" stop-color="#fff0d7" />
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M 0 0 L 12 6 L 0 12 z" fill="#3d5b82" />
+    </marker>
+    <style>
+      .title { font: 700 48px 'Segoe UI', Arial, sans-serif; fill: #0d1b2a; }
+      .subtitle { font: 400 22px 'Segoe UI', Arial, sans-serif; fill: #5b6d85; }
+      .sectionTitle { font: 700 28px 'Segoe UI', Arial, sans-serif; fill: #0d1b2a; }
+      .boxTitleDark { font: 700 26px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
+      .boxTitle { font: 700 24px 'Segoe UI', Arial, sans-serif; fill: #13233a; }
+      .label { font: 600 21px 'Segoe UI', Arial, sans-serif; fill: #17324d; }
+      .body { font: 400 19px 'Segoe UI', Arial, sans-serif; fill: #314760; }
+      .small { font: 400 17px 'Segoe UI', Arial, sans-serif; fill: #5a6e87; }
+      .darkBody { font: 400 19px 'Segoe UI', Arial, sans-serif; fill: rgba(255,255,255,0.88); }
+      .pill { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #ffffff; }
+      .arrowLabel { font: 600 18px 'Segoe UI', Arial, sans-serif; fill: #315174; }
+      .panel { stroke: #c6d3e5; stroke-width: 2; rx: 28; ry: 28; }
+      .card { stroke: #c4d0e2; stroke-width: 2; rx: 22; ry: 22; }
+      .darkCard { stroke: rgba(255,255,255,0.12); stroke-width: 2; rx: 22; ry: 22; }
+      .arrow { stroke: #5a789f; stroke-width: 4; fill: none; marker-end: url(#arrow); }
+      .arrowSoft { stroke: #8aa1bf; stroke-width: 3; fill: none; stroke-dasharray: 12 10; marker-end: url(#arrow); }
+      .legend { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #17324d; }
+    </style>
+  </defs>
+
+  <rect width="2400" height="1600" fill="url(#bg)" />
+  <circle cx="265" cy="128" r="140" fill="rgba(31,94,255,0.07)" />
+  <circle cx="2250" cy="1450" r="180" fill="rgba(15,157,114,0.07)" />
+
+  <text x="70" y="82" class="title">HR PolicyTracker - Full System Architecture</text>
+  <text x="70" y="120" class="subtitle">Next.js App Router MVP with Credentials Auth, Prisma/PostgreSQL, Backblaze B2, RBAC, immutable versioning, acknowledgements, reminders, and audit logs</text>
+
+  <rect x="60" y="165" width="360" height="1290" fill="url(#navy)" class="panel" stroke="rgba(255,255,255,0.08)" />
+  <text x="90" y="215" class="boxTitleDark">Actors And Roles</text>
+
+  <rect x="90" y="255" width="300" height="170" fill="rgba(255,255,255,0.08)" class="darkCard" />
+  <text x="115" y="292" class="pill">Employee-facing users</text>
+  <text x="115" y="332" class="darkBody">EMPLOYEE</text>
+  <text x="115" y="364" class="darkBody">MANAGER</text>
+  <text x="115" y="404" class="small" fill="rgba(255,255,255,0.68)">Read published policies,</text>
+  <text x="115" y="430" class="small" fill="rgba(255,255,255,0.68)">download documents,</text>
+  <text x="115" y="456" class="small" fill="rgba(255,255,255,0.68)">acknowledge versions,</text>
+  <text x="115" y="482" class="small" fill="rgba(255,255,255,0.68)">view personal history</text>
+
+  <rect x="90" y="455" width="300" height="220" fill="rgba(255,255,255,0.08)" class="darkCard" />
+  <text x="115" y="492" class="pill">Administrative users</text>
+  <text x="115" y="532" class="darkBody">HR</text>
+  <text x="115" y="564" class="darkBody">LEGAL</text>
+  <text x="115" y="596" class="darkBody">ADMIN</text>
+  <text x="115" y="636" class="small" fill="rgba(255,255,255,0.68)">Manage policies and versions,</text>
+  <text x="115" y="662" class="small" fill="rgba(255,255,255,0.68)">publish drafts, review analytics,</text>
+  <text x="115" y="688" class="small" fill="rgba(255,255,255,0.68)">send reminders, inspect audit logs</text>
+
+  <rect x="90" y="705" width="300" height="190" fill="rgba(255,255,255,0.08)" class="darkCard" />
+  <text x="115" y="742" class="pill">Manager scope</text>
+  <text x="115" y="782" class="darkBody">Department-scoped analytics</text>
+  <text x="115" y="814" class="darkBody">Published policy visibility</text>
+  <text x="115" y="854" class="small" fill="rgba(255,255,255,0.68)">Restricted policies depend on</text>
+  <text x="115" y="880" class="small" fill="rgba(255,255,255,0.68)">the user's department and RBAC rules</text>
+
+  <rect x="90" y="925" width="300" height="220" fill="rgba(255,255,255,0.08)" class="darkCard" />
+  <text x="115" y="962" class="pill">Project / operations</text>
+  <text x="115" y="1002" class="darkBody">Teacher / reviewers</text>
+  <text x="115" y="1034" class="darkBody">Developers / maintainers</text>
+  <text x="115" y="1074" class="small" fill="rgba(255,255,255,0.68)">Use migrations, seeds, env vars,</text>
+  <text x="115" y="1100" class="small" fill="rgba(255,255,255,0.68)">and architecture documentation</text>
+  <text x="115" y="1126" class="small" fill="rgba(255,255,255,0.68)">to operate and explain the system</text>
+
+  <rect x="450" y="165" width="760" height="1290" fill="url(#panelBlue)" class="panel" />
+  <text x="480" y="215" class="sectionTitle">Frontend / Presentation Layer</text>
+
+  <rect x="480" y="255" width="700" height="285" fill="#ffffff" class="card" />
+  <text x="508" y="292" class="boxTitle">Next.js App Router Pages</text>
+  <text x="508" y="332" class="label">Public entry</text>
+  <text x="520" y="362" class="body">/login</text>
+  <text x="508" y="406" class="label">Employee portal</text>
+  <text x="520" y="436" class="body">/policies</text>
+  <text x="520" y="464" class="body">/policies/[policyId]</text>
+  <text x="520" y="492" class="body">/me/acknowledgements</text>
+  <text x="820" y="406" class="label">Admin portal</text>
+  <text x="832" y="436" class="body">/admin/policies</text>
+  <text x="832" y="464" class="body">/admin/policies/[policyId]</text>
+  <text x="832" y="492" class="body">/admin/acknowledgements</text>
+  <text x="832" y="520" class="body">/admin/reviews and /admin/audit</text>
+
+  <rect x="480" y="570" width="700" height="255" fill="#ffffff" class="card" />
+  <text x="508" y="607" class="boxTitle">React Client UI</text>
+  <text x="508" y="647" class="body">Material UI dashboard components</text>
+  <text x="508" y="675" class="body">AppShell, PageHeader, StatCard, StatusChip, ProfileAvatar</text>
+  <text x="508" y="703" class="body">LoginForm, PolicyForm, PolicyVersionForm, CreateVersionForm</text>
+  <text x="508" y="731" class="body">DocumentUploader, DocumentDownloadButton, AcknowledgeButton</text>
+  <text x="508" y="771" class="small">React JSX is used throughout the frontend. App Router mixes server components for data loading with client components for interaction.</text>
+
+  <rect x="480" y="855" width="700" height="235" fill="#ffffff" class="card" />
+  <text x="508" y="892" class="boxTitle">Client State, Forms, and Navigation</text>
+  <text x="508" y="932" class="body">React Hook Form + Zod on interactive forms</text>
+  <text x="508" y="960" class="body">Zustand store for UI preferences and dark mode</text>
+  <text x="508" y="988" class="body">Browser fetch calls to Route Handlers</text>
+  <text x="508" y="1016" class="body">Direct file upload and document download via presigned B2 URLs</text>
+  <text x="508" y="1056" class="small">Loading states and route skeletons are handled with app/loading.js and app/(app)/loading.js.</text>
+
+  <rect x="480" y="1120" width="700" height="295" fill="#ffffff" class="card" />
+  <text x="508" y="1157" class="boxTitle">Access Control At The Edge</text>
+  <text x="508" y="1197" class="body">proxy.js checks protected routes:</text>
+  <text x="520" y="1225" class="body">/ , /policies/* , /me/* , /admin/*</text>
+  <text x="508" y="1265" class="body">Unauthenticated users are redirected to /login</text>
+  <text x="508" y="1293" class="body">Authenticated users are redirected away from /login</text>
+  <text x="508" y="1333" class="small">This layer prevents anonymous access before page rendering starts.</text>
+
+  <rect x="1240" y="165" width="700" height="1290" fill="url(#panelGray)" class="panel" />
+  <text x="1270" y="215" class="sectionTitle">Application / Server Layer</text>
+
+  <rect x="1270" y="255" width="640" height="250" fill="#ffffff" class="card" />
+  <text x="1298" y="292" class="boxTitle">Authentication And Session</text>
+  <text x="1298" y="332" class="body">NextAuth credentials provider</text>
+  <text x="1298" y="360" class="body">bcryptjs password verification against User.passwordHash</text>
+  <text x="1298" y="388" class="body">JWT session strategy with role, department, and image in token</text>
+  <text x="1298" y="416" class="body">lib/auth.js and lib/session.js expose getCurrentUser, requirePageRole, requireApiRole</text>
+  <text x="1298" y="456" class="small">Every protected page or API flow depends on this module.</text>
+
+  <rect x="1270" y="535" width="640" height="335" fill="#ffffff" class="card" />
+  <text x="1298" y="572" class="boxTitle">Route Handlers (REST API)</text>
+  <text x="1298" y="612" class="body">Auth and identity: /api/auth/[...nextauth], /api/me</text>
+  <text x="1298" y="640" class="body">Policies: /api/policies, /api/policies/[id], /archive, /versions</text>
+  <text x="1298" y="668" class="body">Versions: /api/versions/[versionId], /publish</text>
+  <text x="1298" y="696" class="body">Storage: /api/storage/presign-upload, /api/storage/presign-download</text>
+  <text x="1298" y="724" class="body">Acks and analytics: /api/acknowledgements</text>
+  <text x="1298" y="752" class="body">Reviews: /api/reviews/due, /api/reviews/[versionId]/send-reminder</text>
+  <text x="1298" y="780" class="body">Audit: /api/audit</text>
+  <text x="1298" y="820" class="small">Handlers return either { data: ... } or { error: { code, message } } with RBAC and validation applied.</text>
+
+  <rect x="1270" y="900" width="640" height="300" fill="#ffffff" class="card" />
+  <text x="1298" y="937" class="boxTitle">Domain And Utility Libraries</text>
+  <text x="1298" y="977" class="body">lib/rbac.js - role rules and default route mapping</text>
+  <text x="1298" y="1005" class="body">lib/validators.js - shared Zod schemas</text>
+  <text x="1298" y="1033" class="body">lib/policies.js - access scoping, policy queries, version reads</text>
+  <text x="1298" y="1061" class="body">lib/acknowledgements.js - history and analytics aggregation</text>
+  <text x="1298" y="1089" class="body">lib/reviews.js - due and overdue review logic</text>
+  <text x="1298" y="1117" class="body">lib/audit.js - critical action logging</text>
+  <text x="1298" y="1145" class="body">lib/s3.js - presigned URL generation and object checks</text>
+
+  <rect x="1270" y="1230" width="640" height="185" fill="#ffffff" class="card" />
+  <text x="1298" y="1267" class="boxTitle">Cross-cutting Concerns</text>
+  <text x="1298" y="1307" class="body">Input validation, RBAC, immutable published versions, transaction-safe updates, audit trails</text>
+  <text x="1298" y="1347" class="small">The same service layer supports page rendering and API responses.</text>
+
+  <rect x="1970" y="165" width="370" height="1290" fill="url(#panelMint)" class="panel" />
+  <text x="2000" y="215" class="sectionTitle">Data, Storage, And Ops</text>
+
+  <rect x="2000" y="255" width="310" height="355" fill="#ffffff" class="card" />
+  <text x="2028" y="292" class="boxTitle">PostgreSQL Database</text>
+  <text x="2028" y="332" class="body">User</text>
+  <text x="2028" y="360" class="body">Policy</text>
+  <text x="2028" y="388" class="body">PolicyVersion</text>
+  <text x="2028" y="416" class="body">Acknowledgement</text>
+  <text x="2028" y="444" class="body">AuditLog</text>
+  <text x="2028" y="484" class="small">Indexes support policy lookup, publish status, next review date, user filters, department analytics, and audit search.</text>
+  <text x="2028" y="540" class="small">Prisma schema and migrations live in prisma/schema.prisma and prisma/migrations/*.</text>
+
+  <rect x="2000" y="640" width="310" height="320" fill="#ffffff" class="card" />
+  <text x="2028" y="677" class="boxTitle">Backblaze B2 Private Bucket</text>
+  <text x="2028" y="717" class="body">Object storage for policy documents</text>
+  <text x="2028" y="745" class="body">Only metadata and documentKey are stored in PostgreSQL</text>
+  <text x="2028" y="773" class="body">Object key format:</text>
+  <text x="2028" y="801" class="small">policies/{policyId}/versions/{versionId}/{timestamp}-{fileName}</text>
+  <text x="2028" y="853" class="small">Uploads and downloads use short-lived presigned URLs through the S3-compatible API.</text>
+
+  <rect x="2000" y="990" width="310" height="215" fill="#ffffff" class="card" />
+  <text x="2028" y="1027" class="boxTitle">Prisma And Runtime Operations</text>
+  <text x="2028" y="1067" class="body">prisma generate</text>
+  <text x="2028" y="1095" class="body">migrate deploy</text>
+  <text x="2028" y="1123" class="body">seed.js sample data</text>
+  <text x="2028" y="1151" class="body">.env.local for DB, auth, and B2 credentials</text>
+
+  <rect x="60" y="1480" width="2280" height="90" fill="url(#panelAmber)" class="panel" />
+  <text x="90" y="1520" class="legend">Key flows:</text>
+  <text x="250" y="1520" class="body">1) Login -> NextAuth -> Prisma -> PostgreSQL</text>
+  <text x="760" y="1520" class="body">2) Protected pages -> Route Handlers -> RBAC + Zod -> Business logic</text>
+  <text x="1460" y="1520" class="body">3) Metadata -> Prisma / Postgres and files -> Backblaze B2</text>
+  <text x="90" y="1548" class="body">4) Acknowledgements, version publish, reminder send, and archive events all write AuditLog entries</text>
+
+  <path d="M 420 345 C 455 345, 455 345, 480 345" class="arrow" />
+  <text x="430" y="332" class="arrowLabel">HTTPS requests</text>
+
+  <path d="M 780 1120 C 780 1090, 780 1080, 780 1088" class="arrowSoft" />
+
+  <path d="M 1180 395 C 1220 395, 1220 395, 1270 395" class="arrow" />
+  <text x="1195" y="382" class="arrowLabel">credentials sign-in</text>
+
+  <path d="M 1180 690 C 1220 690, 1220 690, 1270 690" class="arrow" />
+  <text x="1195" y="677" class="arrowLabel">fetch and form submit</text>
+
+  <path d="M 1630 505 C 1630 520, 1630 520, 1630 535" class="arrow" />
+  <text x="1652" y="525" class="arrowLabel">session and role checks</text>
+
+  <path d="M 1630 870 C 1630 885, 1630 885, 1630 900" class="arrow" />
+  <text x="1650" y="890" class="arrowLabel">business rules</text>
+
+  <path d="M 1910 760 C 1950 760, 1950 760, 2000 760" class="arrow" />
+  <text x="1880" y="742" class="arrowLabel">presign PUT and GET URLs</text>
+
+  <path d="M 1910 430 C 1950 430, 1950 430, 2000 430" class="arrow" />
+  <text x="1835" y="412" class="arrowLabel">Prisma ORM queries and transactions</text>
+
+  <path d="M 930 960 C 1180 960, 1910 840, 2000 840" class="arrowSoft" />
+  <text x="1110" y="922" class="arrowLabel">browser uploads files directly after presign</text>
+
+  <path d="M 930 1016 C 1160 1120, 1730 1180, 2000 1145" class="arrowSoft" />
+  <text x="1170" y="1160" class="arrowLabel">critical actions generate audit data</text>
+</svg>
